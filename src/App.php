@@ -163,10 +163,18 @@ class App
         set_exception_handler(function ($exception) use ($options): void {
             \BearFramework\Internal\ErrorHandler::handleException($this, $exception, $options);
         });
-        register_shutdown_function(function () use ($options): void {
+        $errorData = error_get_last();
+        $lastErrorHash = null;
+        if (is_array($errorData)) {
+            $lastErrorHash = md5(json_encode($errorData));
+        }
+        register_shutdown_function(function () use ($options, $lastErrorHash): void {
             $errorData = error_get_last();
             if (is_array($errorData)) {
-                \BearFramework\Internal\ErrorHandler::handleFatalError($this, $errorData, $options);
+                $currentErrorHash = md5(json_encode($errorData));
+                if ($lastErrorHash === null || $currentErrorHash !== $lastErrorHash) {
+                    \BearFramework\Internal\ErrorHandler::handleFatalError($this, $errorData, $options);
+                }
             }
         });
         set_error_handler(function ($errorNumber, $errorMessage, $errorFile, $errorLine): void {
