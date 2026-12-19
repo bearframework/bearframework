@@ -151,7 +151,7 @@ class App
     /**
      * Enables an error handler.
      * 
-     * @param array $options Error handler options. Available values: logErrors (bool), displayErrors (bool).
+     * @param array $options Error handler options. Available values: logErrors (bool), displayErrors (bool), exitOnPreviousError (bool).
      * @return void No value is returned.
      * @throws \Exception
      */
@@ -166,6 +166,12 @@ class App
         $errorData = error_get_last();
         $lastErrorHash = null;
         if (is_array($errorData)) {
+            if (isset($options['exitOnPreviousError']) && $options['exitOnPreviousError']) {
+                http_response_code(503);
+                header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+                header("Pragma: no-cache");
+                exit;
+            }
             $lastErrorHash = md5(json_encode($errorData));
         }
         register_shutdown_function(function () use ($options, $lastErrorHash): void {

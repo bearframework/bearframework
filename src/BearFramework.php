@@ -18,5 +18,5 @@ class BearFramework
      * 
      * @var string
      */
-    const VERSION = '1.23.2';
+    const VERSION = '1.24.0';
 }
