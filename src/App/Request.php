@@ -223,7 +223,7 @@ class Request
                         };
                         $walkVariables($_POST);
                         foreach ($_FILES as $name => $value) {
-                            if (is_uploaded_file($value['tmp_name'])) {
+                            $addFile = function ($name, $value) use (&$data) {
                                 if ($value['error'] !== UPLOAD_ERR_OK) {
                                     throw new \Exception('File upload error (' . $value['error'] . ')');
                                 }
@@ -234,6 +234,19 @@ class Request
                                 $file->size = $value['size'];
                                 $file->type = $value['type'];
                                 $data->set($file);
+                            };
+                            if (is_string($value['tmp_name'])) {
+                                $addFile($name, $value);
+                            } elseif (is_array($value['tmp_name'])) {
+                                foreach ($value['tmp_name'] as $i => $tmpName) {
+                                    $addFile($name . "[$i]", [
+                                        'error' => $value['error'][$i],
+                                        'name' => $value['name'][$i],
+                                        'tmp_name' => $tmpName,
+                                        'size' => $value['size'][$i],
+                                        'type' => $value['type'][$i]
+                                    ]);
+                                }
                             }
                         }
                     }
