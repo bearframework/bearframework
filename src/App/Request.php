@@ -224,16 +224,18 @@ class Request
                         $walkVariables($_POST);
                         foreach ($_FILES as $name => $value) {
                             $addFile = function ($name, $value) use (&$data) {
-                                if ($value['error'] !== UPLOAD_ERR_OK) {
-                                    throw new \Exception('File upload error (' . $value['error'] . ')');
+                                if (is_uploaded_file($value['tmp_name'])) {
+                                    if ($value['error'] !== UPLOAD_ERR_OK) {
+                                        throw new \Exception('File upload error (' . $value['error'] . ')');
+                                    }
+                                    $file = new \BearFramework\App\Request\FormDataFileItem();
+                                    $file->name = $name;
+                                    $file->value = $value['name'];
+                                    $file->filename = $value['tmp_name'];
+                                    $file->size = $value['size'];
+                                    $file->type = $value['type'];
+                                    $data->set($file);
                                 }
-                                $file = new \BearFramework\App\Request\FormDataFileItem();
-                                $file->name = $name;
-                                $file->value = $value['name'];
-                                $file->filename = $value['tmp_name'];
-                                $file->size = $value['size'];
-                                $file->type = $value['type'];
-                                $data->set($file);
                             };
                             if (is_string($value['tmp_name'])) {
                                 $addFile($name, $value);
